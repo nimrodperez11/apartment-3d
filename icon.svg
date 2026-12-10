@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#c8553d"/>
+  <g transform="translate(256 62) scale(.74) translate(-256 -110)">
+    <path d="M256 250 L256 110 L110 185 L110 325 Z" fill="#ffffff"/>
+    <path d="M256 250 L256 110 L402 185 L402 325 Z" fill="#efe9df"/>
+    <path d="M256 250 L402 325 L256 400 L110 325 Z" fill="#f9ddd4"/>
+    <path d="M256 300 L306 325 L256 350 L206 325 Z" fill="#1d1d1b"/>
+    <path d="M206 325 L256 350 L256 372 L206 347 Z" fill="#3d3c3a"/>
+    <path d="M256 350 L306 325 L306 347 L256 372 Z" fill="#5a5956"/>
+  </g>
+  <text x="256" y="372" text-anchor="middle" font-family="Assistant, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="88" fill="#ffffff">Puchik</text>
+  <text x="256" y="436" text-anchor="middle" font-family="Assistant, 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="54" letter-spacing="3" fill="#fbe9e4">Design</text>
+</svg>
