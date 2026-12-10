@@ -157,7 +157,16 @@ async function flow(browser, url, name, ctxOpts, touch) {
   const ctx = await browser.newContext(iphone); const page = await ctx.newPage(); watchConsole(page, errors);
   await page.goto(real.url); await ready(page);
   await page.click('#tab-ikea');
-  check(await page.isVisible('#results .empty'), 'empty catalog shows a clear message');
+  const total = await page.locator('#results li:not(.moreRow)').count();
+  check(total === 30 && await page.isVisible('#bMore'), `real catalog shows the first 30 products and a "show more" button (${await page.textContent('#qCount')})`);
+  await page.fill('#qText', 'kallax');
+  const kallax = await page.locator('#results li:not(.moreRow)').count();
+  check(kallax > 0, `search finds KALLAX products (${kallax})`);
+  await page.screenshot({ path: `${OUT}/real-iphone-catalog.png`, fullPage: true });
+  await page.locator('#results [data-add]').first().click(); await page.waitForTimeout(300);
+  const k = await page.evaluate(() => window.__app.items.at(-1));
+  check(/KALLAX/.test(k.n) && k.u.includes('ikea.com/il/he/p/') && k.p > 0, `real product added: ${k.n} ${k.w}×${k.d}×${k.h} ₪${k.p}`);
+  await page.fill('#qText', '');
   await page.fill('#iU', 'https://www.ikea.com/il/he/p/example-product-00000000/');
   await page.fill('#iN', 'מוצר בדיקה'); await page.fill('#iW', '100'); await page.fill('#iD', '50'); await page.fill('#iH', '75'); await page.fill('#iP', '199');
   await page.click('#addIkea button[type=submit]'); await page.waitForTimeout(300);

@@ -2,6 +2,7 @@
 """Rebuild src/ikea-catalog.json from ikea.com/il product pages.
 
 Usage:  python3 scripts/fetch-ikea.py            (writes src/ikea-catalog.json)
+        python3 scripts/fetch-ikea.py --only=lamp,rug   (re-reads only these categories, keeps the rest)
         python3 scripts/fetch-ikea.py --dry-run  (prints, writes nothing)
 
 For each category it opens the IKEA Israel category page, then reads every product page it keeps:
@@ -23,9 +24,9 @@ CATS = {
     'sofa':       (['/il/he/cat/sofas-fu003/', '/il/he/cat/corner-sofas-10671/'], 40, ['KIVIK', 'FRIHETEN', 'SÖDERHAMN', 'EKTORP'], ['כיסוי', 'ריפוד', 'רגל', 'כרית', 'הדום', 'מודול', 'יחידת', 'יחידה', 'בצורת ח']),
     'armchair':   (['/il/he/cat/fabric-armchairs-10687/', '/il/he/cat/armchairs-chaise-longues-fu006/'], 22, ['POÄNG', 'STRANDMON', 'EKTORP'], ['כיסוי', 'ריפוד', 'כרית', 'הדום', 'רגל']),
     'bed':        (['/il/he/cat/double-beds-16284/', '/il/he/cat/single-beds-16285/'], 30, ['MALM', 'HEMNES', 'NORDLI', 'SLATTUM'], ['כיסוי', 'ריפוד', 'מזרן', 'בסיס', 'קרש', 'רגל', 'מגירה', 'ראש מיטה']),
-    'mattress':   (['/il/he/cat/mattresses-bm002/'], 15, [], ['כיסוי', 'מגן', 'רפידה']),
+    'mattress':   (['/il/he/cat/mattresses-bm002/'], 15, [], ['כיסוי', 'מגן', 'רפידה', 'רפידת', 'פוף', 'עריסה']),
     'nightstand': (['/il/he/cat/bedside-tables-20656/'], 20, ['MALM', 'HEMNES', 'NORDLI'], []),
-    'wardrobe':   (['/il/he/cat/pax-system-19086/', '/il/he/cat/solitaire-wardrobes-43631/'], 25, ['PAX', 'BRIMNES'], ['דלת', 'מגירה', 'מדף', 'מוט', 'סל', 'תאורה', 'מסגרת', 'ידית', 'ציר']),
+    'wardrobe':   (['/il/he/cat/pax-system-19086/', '/il/he/cat/solitaire-wardrobes-43631/'], 25, ['PAX', 'BRIMNES'], ['דלת', 'מגירה', 'מדף', 'מוט', 'סל', 'תאורה', 'ידית', 'ציר', 'מגש', 'תוספת', 'מתלה']),
     'dresser':    (['/il/he/cat/chests-of-drawers-10451/'], 25, ['MALM', 'HEMNES'], []),
     'shelf':      (['/il/he/cat/bookcases-10382/', '/il/he/cat/shelving-units-11465/'], 30, ['KALLAX', 'BILLY'], ['דלת', 'מגירה', 'תוספת', 'מדף נוסף', 'תאורה', 'קופסה', 'סל', 'תושבת']),
     'tv':         (['/il/he/cat/tv-benches-10810/', '/il/he/cat/besta-tv-benches-12153/'], 20, ['BESTÅ', 'LACK'], []),
@@ -34,7 +35,7 @@ CATS = {
     'chair':      (['/il/he/cat/dining-chairs-25219/', '/il/he/cat/desk-chairs-for-home-20653/'], 25, [], ['כיסוי', 'כרית', 'ריפוד']),
     'desk':       (['/il/he/cat/desks-for-home-20651/'], 20, ['MICKE', 'ALEX'], ['רגל', 'משטח']),
     'rug':        (['/il/he/cat/large-medium-rugs-10692/'], 20, [], ['תחתית', 'רפידה']),
-    'lamp':       (['/il/he/cat/floor-lamps-10731/'], 20, [], ['נורה', 'אהיל ל', 'בסיס ל']),
+    'lamp':       (['/il/he/cat/floor-lamps-10731/'], 20, [], ['אהיל ל', 'בסיס ל', 'נורת לד ', 'איש שלג']),
 }
 VARIANTS = 2  # at most this many colours of the same product and size
 PER_SERIES = 0.2  # at most this share of a category from one series (so the list has variety)
@@ -45,11 +46,14 @@ COLOURS = [
     ('אוף-ווייט', '#ede9de'), ('אוף ווייט', '#ede9de'), ('קרם', '#eee3cc'), ('לבן אוף', '#ede9de'), ('לבן', '#f2f1ec'), ('שחור-חום', '#3b302a'), ('שחור', '#26262a'),
     ('בז\' כהה', '#b8a587'), ('בז\'', '#d9cbb0'), ('אלון צבוע לבן', '#e3d8c6'), ('אפקט אלון', '#c7a77c'), ('אלון', '#c7a77c'),
     ('אגוז', '#7a5a3e'), ('חום כהה', '#4e3628'), ('חום בהיר', '#a7835f'), ('חום', '#6e4e36'), ('אשור', '#d6b68d'), ('ליבנה', '#dcc29b'),
-    ('אורן', '#d4b183'), ('במבוק', '#c9a56e'), ('ראטן', '#c39a63'), ('טבעי', '#cfae84'), ('בהיר', '#e6dfd2'),
+    ('אורן', '#d4b183'), ('במבוק', '#c9a56e'), ('ראטן', '#c39a63'), ('טבעי', '#cfae84'),
     ('כחול כהה', '#2e3d58'), ('כחול', '#46628a'), ('טורקיז', '#3f8f8c'), ('ירוק כהה', '#3b5242'), ('ירוק', '#6b8a64'),
     ('צהוב', '#dfbd4e'), ('כתום', '#d1773b'), ('אדום', '#a33a32'), ('ורוד', '#dcaea8'), ('סגול', '#6d5878'), ('כסף', '#b9bcbf'),
-    ('זהב', '#c6a45a'), ('פליז', '#b89a5a'), ('נירוסטה', '#b4b7b9'), ('מתכת', '#8f9294'),
+    ('זהב', '#c6a45a'), ('פליז', '#b89a5a'), ('נירוסטה', '#b4b7b9'), ('כרום', '#c3c6c9'), ('ניקל', '#b7b5ad'), ('מתכת', '#8f9294'),
+    ('בהיר', '#e6dfd2'),
 ]
+KIDS = ['ילדים', 'תינוק', 'לילד']  # children's and baby furniture is left out everywhere
+MUST = {'lamp': 'מנור', 'wardrobe': 'ארון', 'mattress': 'מזרן'}  # the description must contain this
 DEFAULT_COLOUR = {'sofa': '#8e8f91', 'armchair': '#8e8f91', 'bed': '#e6dfd2', 'mattress': '#f2f1ec', 'rug': '#cfc4b0', 'lamp': '#efe9dc'}
 
 
@@ -181,9 +185,17 @@ def parse(page, path, cat):
 
 def main():
     dry = '--dry-run' in sys.argv
+    only = next((a.split('=', 1)[1].split(',') for a in sys.argv if a.startswith('--only=')), None)
     old = json.load(open(OUT, encoding='utf8'))
     products, ids = [], set()
     for cat, (pages, want, prefer, exclude) in CATS.items():
+        if only and cat not in only:  # keep what is already in the file for the other categories
+            keep = [p for p in old['products'] if p['cat'] == cat]
+            for p in keep:
+                p['color'] = colour(p['desc'], cat)
+            products += keep
+            ids.update(p['id'] for p in keep)
+            continue
         links = []
         for p in pages:
             for n in (1, 2):
@@ -207,7 +219,7 @@ def main():
             if pid in ids:
                 continue
             item = parse(get(u), u, cat)
-            if not item or any(x in item['desc'] for x in exclude):
+            if not item or any(x in item['desc'] for x in exclude + KIDS) or (cat in MUST and MUST[cat] not in item['desc']):
                 continue
             g = (item['series'], item['desc'].split(',')[0], item['w'], item['d'], item['h'])
             if groups.get(g, 0) >= VARIANTS or series_n.get(item['series'], 0) >= max(3, round(want * PER_SERIES)):
