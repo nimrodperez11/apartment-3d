@@ -21,10 +21,10 @@ DELAY = 0.4  # seconds between requests
 
 # catalog category -> (IKEA category pages, how many products, preferred series first, words that rule a product out)
 CATS = {
-    'sofa':       (['/il/he/cat/sofas-fu003/', '/il/he/cat/corner-sofas-10671/'], 40, ['KIVIK', 'FRIHETEN', 'SÖDERHAMN', 'EKTORP'], ['כיסוי', 'ריפוד', 'רגל', 'כרית', 'הדום', 'מודול', 'יחידת', 'יחידה', 'בצורת ח']),
+    'sofa':       (['/il/he/cat/sofas-fu003/', '/il/he/cat/corner-sofas-10671/'], 40, ['KIVIK', 'FRIHETEN', 'SÖDERHAMN', 'EKTORP'], ['כיסוי', 'ריפוד', 'רגל', 'כרית', 'הדום', 'מודול', 'יחידת', 'יחידה']),
     'armchair':   (['/il/he/cat/fabric-armchairs-10687/', '/il/he/cat/armchairs-chaise-longues-fu006/'], 22, ['POÄNG', 'STRANDMON', 'EKTORP'], ['כיסוי', 'ריפוד', 'כרית', 'הדום', 'רגל']),
     'bed':        (['/il/he/cat/double-beds-16284/', '/il/he/cat/single-beds-16285/'], 30, ['MALM', 'HEMNES', 'NORDLI', 'SLATTUM'], ['כיסוי', 'ריפוד', 'מזרן', 'בסיס', 'קרש', 'רגל', 'מגירה', 'ראש מיטה']),
-    'mattress':   (['/il/he/cat/mattresses-bm002/'], 15, [], ['כיסוי', 'מגן', 'רפידה', 'רפידת', 'פוף', 'עריסה']),
+    'mattress':   (['/il/he/cat/mattresses-bm002/'], 15, [], ['כיסוי', 'מגן', 'רפידה', 'רפידת', 'פוף']),
     'nightstand': (['/il/he/cat/bedside-tables-20656/'], 20, ['MALM', 'HEMNES', 'NORDLI'], []),
     'wardrobe':   (['/il/he/cat/pax-system-19086/', '/il/he/cat/solitaire-wardrobes-43631/'], 25, ['PAX', 'BRIMNES'], ['דלת', 'מגירה', 'מדף', 'מוט', 'סל', 'תאורה', 'ידית', 'ציר', 'מגש', 'תוספת', 'מתלה']),
     'dresser':    (['/il/he/cat/chests-of-drawers-10451/'], 25, ['MALM', 'HEMNES'], []),
@@ -35,8 +35,28 @@ CATS = {
     'chair':      (['/il/he/cat/dining-chairs-25219/', '/il/he/cat/desk-chairs-for-home-20653/'], 25, [], ['כיסוי', 'כרית', 'ריפוד']),
     'desk':       (['/il/he/cat/desks-for-home-20651/'], 20, ['MICKE', 'ALEX'], ['רגל', 'משטח']),
     'rug':        (['/il/he/cat/large-medium-rugs-10692/'], 20, [], ['תחתית', 'רפידה']),
-    'lamp':       (['/il/he/cat/floor-lamps-10731/'], 20, [], ['אהיל ל', 'בסיס ל', 'נורת לד ', 'איש שלג']),
+    'lamp':       (['/il/he/cat/floor-lamps-10731/'], 20, [], ['אהיל ל', 'בסיס ל', 'נורת לד ']),
 }
+# Named series that the category pages do not list: found in IKEA's product sitemap by address, and read first.
+FROM_SITEMAP = {
+    'sofa': [r'kivik-[23]-seat-sofa-', r'kivik-corner-sofa-', r'friheten-[a-z0-9-]*sofa'],
+    'bed': [r'nordli-bed-'],
+    'wardrobe': [r'brimnes-wardrobe-'],
+}
+_sitemap = []
+
+
+def sitemap_links(patterns):
+    if not _sitemap:
+        index = get('/sitemaps/sitemap.xml')
+        for path in re.findall(r'https://www\.ikea\.com(/sitemaps/prod-he-IL_\d+\.xml)', index):
+            xml = get(path)
+            if not xml:
+                break
+            _sitemap.extend(dict.fromkeys(re.findall(r'https://www\.ikea\.com(/il/he/p/[a-z0-9-]+-s?\d{8}/)', xml)))
+    return [u for pat in patterns for u in _sitemap if re.search('/p/' + pat, u)]
+
+
 VARIANTS = 2  # at most this many colours of the same product and size
 PER_SERIES = 0.2  # at most this share of a category from one series (so the list has variety)
 
@@ -53,6 +73,8 @@ COLOURS = [
     ('בהיר', '#e6dfd2'),
 ]
 KIDS = ['ילדים', 'תינוק', 'לילד']  # children's and baby furniture is left out everywhere
+ANYWHERE = KIDS + ['בצורת ח', 'איש שלג', 'עריסה']  # left out wherever they appear in the description
+# The per-category words rule a product out only when its type starts with them ("דלת, לבן" is a door; "ארון 2 דלתות" is a wardrobe).
 MUST = {'lamp': 'מנור', 'wardrobe': 'ארון', 'mattress': 'מזרן'}  # the description must contain this
 DEFAULT_COLOUR = {'sofa': '#8e8f91', 'armchair': '#8e8f91', 'bed': '#e6dfd2', 'mattress': '#f2f1ec', 'rug': '#cfc4b0', 'lamp': '#efe9dc'}
 
@@ -106,13 +128,14 @@ def pick(m, *names, contains=False, maximum=False):
 
 def size(m, cat):
     """Overall width, depth, height (cm) from the measurements table."""
+    m = {k: v for k, v in m.items() if not any(x in k for x in ('פנימי', 'מגירה', 'מזרן', 'מדף', 'חלל'))}
     w, d, l = m.get('רוחב'), m.get('עומק'), m.get('אורך')
     dia = pick(m, 'קוטר', contains=True, maximum=True)
     if w is None and d is None and l is None and dia:
         w = d = dia
-    if cat in ('bed', 'mattress', 'rug'):
+    if cat in ('bed', 'mattress', 'rug'):  # width across, length along the bed (a headboard can be wider than long)
         if w and l:
-            w, d = min(w, l), max(w, l)
+            d = l
         elif w and d is None:
             d = l
     elif d is None and w and l:
@@ -211,6 +234,8 @@ def main():
                     return i
             return len(prefer)
         links.sort(key=rank)
+        named = sitemap_links(FROM_SITEMAP.get(cat, []))
+        links = named + [u for u in links if u not in named]
         kept, groups, series_n = [], {}, {}
         for u in links:
             if len(kept) >= want:
@@ -219,7 +244,8 @@ def main():
             if pid in ids:
                 continue
             item = parse(get(u), u, cat)
-            if not item or any(x in item['desc'] for x in exclude + KIDS) or (cat in MUST and MUST[cat] not in item['desc']):
+            if not item or any(item['desc'].startswith(x) for x in exclude) or any(x in item['desc'] for x in ANYWHERE) \
+                    or (cat in MUST and MUST[cat] not in item['desc']):
                 continue
             g = (item['series'], item['desc'].split(',')[0], item['w'], item['d'], item['h'])
             if groups.get(g, 0) >= VARIANTS or series_n.get(item['series'], 0) >= max(3, round(want * PER_SERIES)):
