@@ -274,7 +274,8 @@ $('add').addEventListener('submit', e => {
 });
 
 /* ---------- IKEA catalog ---------- */
-let qCat = '';
+let qCat = '', shown = 0;
+const PAGE = 30;
 const usedCats = CATALOG.categories.filter(c => CATALOG.products.some(p => p.cat === c.id));
 $('qCats').innerHTML = [['', 'הכל'], ...usedCats.map(c => [c.id, c.name])]
   .map(([id, n]) => `<button class="chip" type="button" data-c="${id}" aria-pressed="${id === qCat}">${esc(n)}</button>`).join('');
@@ -283,24 +284,28 @@ $('qCats').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return; qCat = b.dataset.c;
   $('qCats').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); renderCatalog();
 });
-$('qText').addEventListener('input', renderCatalog);
-function renderCatalog() {
+$('qText').addEventListener('input', () => renderCatalog());
+function renderCatalog(keepShown) {
   if (!CATALOG.products.length) {
     $('qCount').textContent = '';
     $('results').innerHTML = '<li class="empty">הקטלוג עדיין ריק: המוצרים יתווספו אחרי בדיקה מול אתר איקאה. בינתיים אפשר להוסיף מוצר בטופס שלמטה.</li>';
     $('qText').disabled = true; return;
   }
   const q = $('qText').value.trim().toLowerCase();
+  if (!keepShown) shown = PAGE;
   const list = CATALOG.products.filter(p => (!qCat || p.cat === qCat) &&
     (!q || (p.series + ' ' + p.desc + ' ' + (CAT_BY_ID[p.cat]?.name || '')).toLowerCase().includes(q)));
   $('qCount').textContent = list.length ? `${list.length} מוצרים` : 'לא נמצאו מוצרים. נסה מילה אחרת או קטגוריה אחרת.';
-  $('results').innerHTML = list.map(p => `<li>
+  const more = list.length - shown;
+  $('results').innerHTML = list.slice(0, shown).map(p => `<li>
     <span class="sw" style="background:${p.color}"></span>
     <span class="nm">${esc(p.series)}</span><span class="pr">${shekel(p.price)}</span>
     <span class="ds">${esc(p.desc)} · <span dir="ltr">${p.w}×${p.d}×${p.h}</span> ס"מ</span>
     <span class="act"><button class="btn pri" type="button" data-add="${esc(p.id)}">הוסף לדירה</button>
-    <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">לדף המוצר באיקאה</a></span></li>`).join('');
+    <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">לדף המוצר באיקאה</a></span></li>`).join('') +
+    (more > 0 ? `<li class="moreRow"><button class="btn" type="button" id="bMore">הצג עוד ${Math.min(more, PAGE)} מתוך ${more}</button></li>` : '');
 }
+$('results').addEventListener('click', e => { if (e.target.id === 'bMore') { shown += PAGE; renderCatalog(true); } });
 $('results').addEventListener('click', e => {
   const b = e.target.closest('[data-add]'); if (!b) return; const p = PROD_BY_ID[b.dataset.add]; if (!p) return;
   addItem({ n: `${p.series} ${p.desc}`.slice(0, 40), w: p.w, d: p.d, h: p.h, c: p.color, s: CAT_BY_ID[p.cat]?.shape || 'box', u: p.url, p: p.price, pid: p.id });

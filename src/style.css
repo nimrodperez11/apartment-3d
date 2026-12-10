@@ -59,6 +59,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 .cards .ds{color:var(--mute);font-size:13px;grid-column:2/4}
 .cards .act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 .cards .act a{min-height:44px;display:inline-flex;align-items:center;font-size:14px}
+.cards li.moreRow{display:block;border:0;background:none;padding:0}.moreRow .btn{width:100%}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--mute);font-size:14px}
 .total{font-size:22px;font-weight:700;margin:0}
 .shop li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
