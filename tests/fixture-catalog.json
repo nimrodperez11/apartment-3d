@@ -1,0 +1,17 @@
+{
+  "checked": "2000-01-01",
+  "source": "test fixture",
+  "note": "TEST DATA ONLY. Made-up products used by tests/e2e.cjs to exercise the catalog screen. Never shipped.",
+  "categories": [
+    { "id": "sofa", "name": "ספות", "shape": "sofa" },
+    { "id": "bed", "name": "מיטות", "shape": "bed" },
+    { "id": "shelf", "name": "ספריות ומדפים", "shape": "shelf" },
+    { "id": "lamp", "name": "מנורות עומדות", "shape": "lamp" }
+  ],
+  "products": [
+    { "id": "t1", "series": "TESTSOFA", "desc": "ספת בדיקה", "cat": "sofa", "w": 200, "d": 90, "h": 80, "color": "#6a7486", "price": 1000, "url": "https://www.ikea.com/il/he/p/test-sofa-00000001/" },
+    { "id": "t2", "series": "TESTBED", "desc": "מיטת בדיקה", "cat": "bed", "w": 160, "d": 210, "h": 100, "color": "#d9d4cb", "price": 500, "url": "https://www.ikea.com/il/he/p/test-bed-00000002/" },
+    { "id": "t3", "series": "TESTSHELF", "desc": "מדף בדיקה", "cat": "shelf", "w": 80, "d": 30, "h": 200, "color": "#f1efe9", "price": 250, "url": "https://www.ikea.com/il/he/p/test-shelf-00000003/" },
+    { "id": "t4", "series": "TESTLAMP", "desc": "מנורת בדיקה", "cat": "lamp", "w": 40, "d": 40, "h": 170, "color": "#e8e2d4", "price": 99.9, "url": "https://www.ikea.com/il/he/p/test-lamp-00000004/" }
+  ]
+}

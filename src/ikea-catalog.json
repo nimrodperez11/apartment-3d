@@ -1,0 +1,23 @@
+{
+  "checked": null,
+  "source": "https://www.ikea.com/il/he/",
+  "note": "Every product's dimensions (cm) and price (ILS) are copied from its own ikea.com/il product page on the 'checked' date. Products not sold on the Israeli site are left out.",
+  "categories": [
+    { "id": "sofa", "name": "ספות", "shape": "sofa" },
+    { "id": "armchair", "name": "כורסאות", "shape": "armchair" },
+    { "id": "bed", "name": "מיטות", "shape": "bed" },
+    { "id": "mattress", "name": "מזרנים", "shape": "mattress" },
+    { "id": "nightstand", "name": "שידות לילה", "shape": "drawers" },
+    { "id": "wardrobe", "name": "ארונות בגדים", "shape": "wardrobe" },
+    { "id": "dresser", "name": "שידות", "shape": "drawers" },
+    { "id": "shelf", "name": "ספריות ומדפים", "shape": "shelf" },
+    { "id": "tv", "name": "מזנוני טלוויזיה", "shape": "bench" },
+    { "id": "coffee", "name": "שולחנות סלון", "shape": "table" },
+    { "id": "dining", "name": "שולחנות אוכל", "shape": "table" },
+    { "id": "chair", "name": "כיסאות", "shape": "chair" },
+    { "id": "desk", "name": "שולחנות עבודה", "shape": "table" },
+    { "id": "rug", "name": "שטיחים", "shape": "rug" },
+    { "id": "lamp", "name": "מנורות עומדות", "shape": "lamp" }
+  ],
+  "products": []
+}

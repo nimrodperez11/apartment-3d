@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הדירה החדשה בתלת מימד</title>
+<meta name="description" content="הדמיה תלת־ממדית של הדירה: מזיזים רהיטים, מוסיפים מוצרים ומשתפים סידור בקישור.">
+<meta name="theme-color" content="#c8553d">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הדירה">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<div class="app">
+<aside class="panel" aria-label="כלים">
+  <header>
+    <h1>הדירה החדשה</h1>
+    <p class="sub">כל המידות בס"מ · גובה תקרה 246</p>
+  </header>
+
+  <div class="row" role="group" aria-label="זווית מבט">
+    <button class="btn" id="vOver">מבט כללי</button>
+    <button class="btn" id="vTop">מלמעלה</button>
+    <button class="btn" id="vDoor">מהכניסה</button>
+    <button class="btn" id="vBed">חדר שינה</button>
+  </div>
+  <div class="row mt">
+    <button class="btn" id="tCut" aria-pressed="false">קירות נמוכים</button>
+    <button class="btn on" id="tNames" aria-pressed="true">שמות רהיטים</button>
+    <button class="btn" id="bUndo">↶ בטל פעולה</button>
+  </div>
+
+  <section id="edit" hidden aria-labelledby="editH">
+    <h2 id="editH">רהיט נבחר</h2>
+    <div class="card sel">
+      <div class="grid">
+        <label class="full">שם<input type="text" id="eN" maxlength="40"></label>
+        <label>רוחב<input type="number" inputmode="decimal" id="eW" min="1"></label>
+        <label>עומק<input type="number" inputmode="decimal" id="eD" min="1"></label>
+        <label>גובה<input type="number" inputmode="decimal" id="eH" min="1"></label>
+        <label>גובה מהרצפה<input type="number" inputmode="decimal" id="eE" min="0"></label>
+        <label>מרכז: מרחק מהקיר השמאלי<input type="number" inputmode="decimal" id="eX"></label>
+        <label>מרכז: מרחק מקיר הכניסה<input type="number" inputmode="decimal" id="eY"></label>
+        <label>צורה<select id="eS"></select></label>
+        <label>צבע<input type="color" id="eC"></label>
+      </div>
+      <p class="note" id="eLink"></p>
+      <div class="row mt">
+        <button class="btn" id="bRot">סובב 90°</button>
+        <button class="btn" id="bDup">שכפל</button>
+        <button class="btn" id="bLock">נעל</button>
+        <button class="btn del" id="bDel">מחק</button>
+      </div>
+      <p class="note" id="lockNote"></p>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="לשוניות">
+    <button class="tab" role="tab" id="tab-home" aria-controls="p-home" aria-selected="true">רהיטים</button>
+    <button class="tab" role="tab" id="tab-ikea" aria-controls="p-ikea" aria-selected="false" tabindex="-1">איקאה</button>
+    <button class="tab" role="tab" id="tab-share" aria-controls="p-share" aria-selected="false" tabindex="-1">שיתוף ועלויות</button>
+  </div>
+
+  <section class="tp" role="tabpanel" id="p-home" aria-labelledby="tab-home">
+    <h2>הוספת רהיט</h2>
+    <div class="chips" id="pre"></div>
+    <form id="add" class="grid">
+      <label class="full">שם<input type="text" id="aN" value="ספה" maxlength="40" required></label>
+      <label>רוחב<input type="number" inputmode="decimal" id="aW" value="210" min="1" required></label>
+      <label>עומק<input type="number" inputmode="decimal" id="aD" value="90" min="1" required></label>
+      <label>גובה<input type="number" inputmode="decimal" id="aH" value="85" min="1" required></label>
+      <label>גובה מהרצפה<input type="number" inputmode="decimal" id="aE" value="0" min="0"></label>
+      <label>צורה<select id="aS"></select></label>
+      <label>צבע<input type="color" id="aC" value="#5a6378"></label>
+      <button class="btn pri full" type="submit">הוסף לסלון</button>
+    </form>
+    <p class="note">הרהיט מופיע במרכז הסלון. גרור אותו למקום.</p>
+    <h2>מה יש בדירה</h2>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section class="tp" role="tabpanel" id="p-ikea" aria-labelledby="tab-ikea" hidden>
+    <h2>קטלוג איקאה</h2>
+    <div class="grid">
+      <label class="full">חיפוש לפי שם<input type="search" id="qText" placeholder="למשל KIVIK או ספה" autocomplete="off"></label>
+    </div>
+    <div class="chips mt" id="qCats" role="group" aria-label="קטגוריה"></div>
+    <p class="note" id="qCount" aria-live="polite"></p>
+    <ul class="cards" id="results"></ul>
+
+    <h2>מוצר מאיקאה שלא בקטלוג</h2>
+    <p class="note">מדביקים קישור לדף המוצר וממלאים את המידות מהדף.</p>
+    <form id="addIkea" class="grid mt">
+      <label class="full">קישור לדף המוצר<input type="url" id="iU" inputmode="url" placeholder="https://www.ikea.com/il/he/p/…" required></label>
+      <label class="full">שם<input type="text" id="iN" maxlength="40" required></label>
+      <label>רוחב<input type="number" inputmode="decimal" id="iW" min="1" required></label>
+      <label>עומק<input type="number" inputmode="decimal" id="iD" min="1" required></label>
+      <label>גובה<input type="number" inputmode="decimal" id="iH" min="1" required></label>
+      <label>מחיר ₪ (לא חובה)<input type="number" inputmode="decimal" id="iP" min="0" step="0.01"></label>
+      <label>צורה<select id="iS"></select></label>
+      <label>צבע<input type="color" id="iC" value="#d9d4cb"></label>
+      <button class="btn pri full" type="submit">הוסף לדירה</button>
+    </form>
+    <p class="msg" id="iMsg" role="status"></p>
+  </section>
+
+  <section class="tp" role="tabpanel" id="p-share" aria-labelledby="tab-share" hidden>
+    <h2>שיתוף סידור</h2>
+    <p class="note">הקישור מכיל את כל הסידור. מי שפותח אותו רואה בדיוק את מה שאתה רואה, ויכול לשמור אותו אצלו.</p>
+    <div class="row mt"><button class="btn pri" id="bShare">שתף סידור</button></div>
+    <label class="mt" id="shareBox" hidden>הקישור לשיתוף<input type="text" id="shareUrl" readonly dir="ltr"></label>
+
+    <h2>סיכום עלויות</h2>
+    <p class="total" id="costTotal"></p>
+    <ul class="list shop" id="shop"></ul>
+
+    <h2>שמירה</h2>
+    <p class="note">הסידור נשמר אוטומטית בדפדפן הזה.</p>
+    <div class="row mt"><button class="btn" id="bReset">חזרה למצב התחלתי</button></div>
+    <div id="resetAsk" class="card mt" hidden>
+      <p class="q">למחוק את כל הרהיטים שהוספת?</p>
+      <div class="row"><button class="btn del" id="bResetYes">כן, למחוק</button><button class="btn" id="bResetNo">ביטול</button></div>
+    </div>
+    <details class="mt">
+      <summary>קוד סידור (העברה ידנית)</summary>
+      <div class="row mt"><button class="btn" id="bCopy">העתק קוד סידור</button></div>
+      <textarea id="code" aria-label="קוד סידור" placeholder="הדבק כאן קוד סידור שקיבלת"></textarea>
+      <div class="row"><button class="btn" id="bLoad">טען קוד</button></div>
+    </details>
+  </section>
+
+  <p class="msg" id="msg" role="status"></p>
+  <footer class="disc" id="disc"></footer>
+</aside>
+<main class="view" id="view">
+  <div class="load" id="loading">טוען את הדירה…</div>
+  <div class="tag" id="tag"></div>
+  <div class="banner" id="sharedBar" hidden role="region" aria-label="סידור ששותף איתך">
+    <p><b>פתחת סידור ששותף איתך.</b> הסידור שלך לא השתנה. לשמור את הסידור הזה במקומו?</p>
+    <div class="row"><button class="btn pri" id="bKeep">שמור אצלי</button><button class="btn" id="bDrop">בטל, חזור לסידור שלי</button></div>
+  </div>
+  <div class="hint"><span id="hintTxt"></span></div>
+</main>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
